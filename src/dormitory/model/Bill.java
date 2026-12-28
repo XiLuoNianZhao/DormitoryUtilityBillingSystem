@@ -5,9 +5,13 @@ import java.math.RoundingMode;
 
 public class Bill {
     
+    // 宿舍号
     private final String dormNumber;
+    // 上月度数
     private final double lastReading;
+    // 本月度数
     private final double currentReading;
+    // 单价
     private final double unitPrice;
 
     public Bill(String dormNumber, double lastReading, double currentReading, double unitPrice) {
