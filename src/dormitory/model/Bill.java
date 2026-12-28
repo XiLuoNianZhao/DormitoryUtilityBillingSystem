@@ -7,47 +7,58 @@ public class Bill {
     
     // 宿舍号
     private final String dormNumber;
-    // 上月度数
-    private final double lastReading;
-    // 本月度数
-    private final double currentReading;
-    // 单价
-    private final double unitPrice;
+    // 上月电表读数
+    private final double lastElectricityReading;
+    // 本月电表读数
+    private final double currentElectricityReading;
+    // 电费单价
+    private final double electricityPrice;
+//    // 上月水表读数
+//    private final double lastWaterReading;
+//    // 本月水表读数
+//    private final double currentWaterReading;
+//    // 水费单价
+//    private final double waterPrice;
 
-    public Bill(String dormNumber, double lastReading, double currentReading, double unitPrice) {
+
+    public Bill(String dormNumber, double lastElectricityReading, double currentElectricityReading, double electricityPrice) {
         this.dormNumber = dormNumber;
-        this.lastReading = lastReading;
-        this.currentReading = currentReading;
-        this.unitPrice = unitPrice;
+        this.lastElectricityReading = lastElectricityReading;
+        this.currentElectricityReading = currentElectricityReading;
+        this.electricityPrice = electricityPrice;
     }
 
     public String getDormNumber() {
         return dormNumber;
     }
 
-    public double getLastReading() {
-        return lastReading;
+    public double getLastElectricityReading() {
+        return lastElectricityReading;
     }
 
-    public double getCurrentReading() {
-        return currentReading;
+    public double getCurrentElectricityReading() {
+        return currentElectricityReading;
     }
 
-    public double getUnitPrice() {
-        return unitPrice;
+    public double getElectricityPrice() {
+        return electricityPrice;
     }
 
-    // 计算用电量
+    /**
+     * 获取用电量
+     */
     public double getConsumption() {
-        return BigDecimal.valueOf(currentReading)
-                .subtract(BigDecimal.valueOf(lastReading))
+        return BigDecimal.valueOf(currentElectricityReading)
+                .subtract(BigDecimal.valueOf(lastElectricityReading))
                 .doubleValue();
     }
 
-    // 计算电费
+    /**
+     * 获取电费
+     */
     public double getElectricityFee() {
         return BigDecimal.valueOf(getConsumption())
-                .multiply(BigDecimal.valueOf(unitPrice))
+                .multiply(BigDecimal.valueOf(electricityPrice))
                 .setScale(2, RoundingMode.HALF_UP)
                 .doubleValue();
     }
