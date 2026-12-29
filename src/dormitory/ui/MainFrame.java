@@ -8,6 +8,7 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.util.List;
+import java.util.function.Function;
 
 /**
  * 主窗口：账单表格 + 录入 / 修改 / 查询 / 统计 / 排序
@@ -87,22 +88,15 @@ public class MainFrame extends JFrame {
         JPanel bottom = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
         bottom.setBorder(BorderFactory.createTitledBorder("统计 / 排序"));
 
-        JButton btnTotal = new JButton("统计总电费");
-        JButton btnAsc = new JButton("按电费升序");
-        JButton btnDesc = new JButton("按电费降序");
-        JButton btnWaterTotal = new JButton("统计总水费");
-        JButton btnWaterAsc = new JButton("按水费升序");
-        JButton btnWaterDesc = new JButton("按水费降序");
-
         JButton btnCombined = new JButton("统计总费用");
+        JButton btnTotal = new JButton("统计总电费");
+        JButton btnWaterTotal = new JButton("统计总水费");
 
         bottom.add(btnCombined);
         bottom.add(btnTotal);
-        bottom.add(btnAsc);
-        bottom.add(btnDesc);
+        bottom.add(createSortButton("电费排序", billService::sortByElectricityFee));
         bottom.add(btnWaterTotal);
-        bottom.add(btnWaterAsc);
-        bottom.add(btnWaterDesc);
+        bottom.add(createSortButton("水费排序", billService::sortByWaterFee));
 
         add(bottom, BorderLayout.SOUTH);
         
@@ -113,11 +107,7 @@ public class MainFrame extends JFrame {
         btnShowAll.addActionListener(e -> showAllBills());
         btnCombined.addActionListener(e -> showTotalFee("费用", billService.getTotalUtilityFee()));
         btnTotal.addActionListener(e -> showTotalFee("电费", billService.getTotalElectricityFee()));
-        btnAsc.addActionListener(e -> showSortedBills(billService.sortByElectricityFee(true)));
-        btnDesc.addActionListener(e -> showSortedBills(billService.sortByElectricityFee(false)));
         btnWaterTotal.addActionListener(e -> showTotalFee("水费", billService.getTotalWaterFee()));
-        btnWaterAsc.addActionListener(e -> showSortedBills(billService.sortByWaterFee(true)));
-        btnWaterDesc.addActionListener(e -> showSortedBills(billService.sortByWaterFee(false)));
     }
 
     /** 用传入的账单列表刷新表格 */
@@ -237,6 +227,23 @@ public class MainFrame extends JFrame {
         String title = "本月总" + feeName;
         JOptionPane.showMessageDialog(this, title + "：" + fmt(total) + " 元",
                 title, JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    /** 在按钮上方弹出排序菜单，选中后再读取最新账单。 */
+    private JButton createSortButton(String title, Function<Boolean, List<Bill>> sort) {
+        JButton button = new JButton(title + " ▼");
+        JPopupMenu menu = new JPopupMenu();
+        JMenuItem defaultOrder = new JMenuItem("默认顺序");
+        JMenuItem asc = new JMenuItem("升序（从低到高）");
+        JMenuItem desc = new JMenuItem("降序（从高到低）");
+        defaultOrder.addActionListener(e -> showAllBills());
+        asc.addActionListener(e -> showSortedBills(sort.apply(true)));
+        desc.addActionListener(e -> showSortedBills(sort.apply(false)));
+        menu.add(defaultOrder);
+        menu.add(asc);
+        menu.add(desc);
+        button.addActionListener(e -> menu.show(button, 0, -menu.getPreferredSize().height));
+        return button;
     }
 
     private void showSortedBills(List<Bill> bills) {
