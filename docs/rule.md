@@ -43,24 +43,22 @@ public static File getDataPath() {}
 
 ## 三、统一数据类 Bill
 
-| 字段名                       | 类型 | 含义      |
-|---------------------------|---|---------|
-| dormNumber                | String | 宿舍号     |
-| lastElectricityReading    | double | 上月电表读数  |
-| currentElectricityReading | double | 本月电表读数  |
-| electricityPrice          | double | 电费单价    |
-
-[//]: # (| lastWaterReading          | double | 上月水表读数 |)
-
-[//]: # (| currentWaterReading       | double | 本月水表读数  |)
-
-[//]: # (| waterPrice                | double | 水费单价    |)
+| 字段名                       | 类型 | 含义     |
+|---------------------------|---|--------|
+| dormNumber                | String | 宿舍号    |
+| lastElectricityReading    | double | 上月电表读数 |
+| currentElectricityReading | double | 本月电表读数 |
+| electricityPrice          | double | 电费单价   |
+| lastWaterReading    | double | 上月水表读数 |
+| currentWaterReading | double | 本月水表读数 |
+| waterPrice          | double | 水费单价   |
 
 ### 构造方法
 
 ```text
 // 创建一条账单
-public Bill(String dormNumber, double lastElectricityReading, double currentElectricityReading, double electricityPrice) {}  
+Bill(String dormNumber, double lastElectricityReading, double currentElectricityReading, double electricityPrice,
+                double lastWaterReading, double currentWaterReading, double waterPrice)
 ```
 
 ### 公共方法
@@ -82,7 +80,19 @@ public double getElectricityPrice() {}
 public double getConsumption() {}       
 
 // 计算电费（元）
-public double getElectricityFee() {}   
+public double getElectricityFee() {}
+
+// 获取上月水表读数
+public double getLastWaterReading() {}
+
+// 获取本月水表读数
+public double getCurrentWaterReading() {}
+
+// 获取水费单价（元/吨）
+public double getWaterPrice() {}
+
+// 计算水费（元）
+public double getWaterFee() {}
 ```
 
 ## 四、后端公共方法 BillService
@@ -134,9 +144,16 @@ public MainFrame(BillService billService) {}
 
 主窗口通过同一个 `BillService` 对象调用后端方法。表格列顺序如下。
 
-| 宿舍号 | 上月读数 | 本月读数 | 单价 | 用电量 | 电费 |
-|---|---|---|---|---|---|
-| A101 | 100 | 180 | 0.60 | 80 | 48.00 |
+| 宿舍号 | 用电量 | 电费    | 用水量 | 水费    | 合计    |
+|---|-----|-------|-----|-------|-------|
+| A101 | 80  | 48.00 | 15  | 37.50 | 85.50 |
+
+录入和修改窗口再展示详细信息。
+
+| 项目 | 上月读数 | 本月读数 | 单价   |
+|----|------|------|------|
+| 电表 | 100  | 180  | 0.60 |
+| 水表 | 20   | 35   | 2.50 |
 
 ### MainFrame 内部方法建议
 
@@ -199,11 +216,12 @@ public Bill getResult() {}
     "lastElectricityReading": 100.0,
     "currentElectricityReading": 180.0,
     "electricityPrice": 0.6
+
   }
 ]
 ```
 
-用电量和电费由程序自动计算。
+用电量和电费，用水量和水费由程序自动计算。
 
 ## 七、协作要求
 
