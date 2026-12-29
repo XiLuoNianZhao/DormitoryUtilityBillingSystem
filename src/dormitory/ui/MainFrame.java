@@ -44,9 +44,11 @@ public class MainFrame extends JFrame {
 
         JButton btnAdd = new JButton("录入");
         JButton btnEdit = new JButton("修改");
+        JButton btnDelete = new JButton("删除");
 
         top.add(btnAdd);
         top.add(btnEdit);
+        top.add(btnDelete);
         top.add(new JLabel("宿舍号"));
         tfSearch = new JTextField(10);
         top.add(tfSearch);
@@ -59,7 +61,13 @@ public class MainFrame extends JFrame {
         add(top, BorderLayout.NORTH);
 
         // ---------- 中间：账单表格 ----------
-        model = new DefaultTableModel(COLUMNS, 0);
+        // 表格只读：双击单元格不能改；要改数据只能点「修改」走对话框
+        model = new DefaultTableModel(COLUMNS, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
         table = new JTable(model);
         table.setRowHeight(26);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
@@ -94,13 +102,16 @@ public class MainFrame extends JFrame {
         add(bottom, BorderLayout.SOUTH);
 
         // ---------- 事件 ----------
-        btnAdd.addActionListener(e -> addBill());
-        btnEdit.addActionListener(e -> editBill());
-        btnSearch.addActionListener(e -> searchBill());
-        btnShowAll.addActionListener(e -> showAllBills());
-        btnTotal.addActionListener(e -> showTotalFee());
-        btnAsc.addActionListener(e -> sortBills(true));
-        btnDesc.addActionListener(e -> sortBills(false));
+        // 只有「删除」在前端响应（从当前表格移除选中行）；
+        // 录入 / 修改 / 查询 / 统计 / 排序属于后端，点击无响应
+        btnDelete.addActionListener(e -> deleteBill());
+        btnAdd.addActionListener(e -> { });
+        btnEdit.addActionListener(e -> { });
+        btnSearch.addActionListener(e -> { });
+        btnShowAll.addActionListener(e -> { });
+        btnTotal.addActionListener(e -> { });
+        btnAsc.addActionListener(e -> { });
+        btnDesc.addActionListener(e -> { });
     }
 
     /** 用传入的账单列表刷新表格 */
@@ -164,6 +175,25 @@ public class MainFrame extends JFrame {
             JOptionPane.showMessageDialog(this,
                     "修改失败：宿舍号可能与其它记录重复。",
                     "修改失败", JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
+    /** 删除选中行（前端操作：只从当前表格移除，不调后端、不保存数据） */
+    private void deleteBill() {
+        int row = table.getSelectedRow();
+        if (row < 0) {
+            JOptionPane.showMessageDialog(this, "请先在表格里选中一行。",
+                    "提示", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String dormNo = String.valueOf(model.getValueAt(row, 0));
+        int ok = JOptionPane.showConfirmDialog(this,
+                "确认删除宿舍 " + dormNo + " 这条记录？",
+                "删除确认", JOptionPane.YES_NO_OPTION);
+
+        if (ok == JOptionPane.YES_OPTION) {
+            model.removeRow(row);
         }
     }
 
