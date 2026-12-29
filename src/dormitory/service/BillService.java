@@ -52,7 +52,7 @@ public class BillService {
             return false;
         }
         bills.add(bill);
-        if (!persistChanges()) {
+        if (!saveBills()) {
             bills.remove(bills.size() - 1);
             return false;
         }
@@ -76,7 +76,7 @@ public class BillService {
         }
         Bill oldBill = bills.get(index);
         bills.set(index, newBill);
-        if (!persistChanges()) {
+        if (!saveBills()) {
             bills.set(index, oldBill);
             return false;
         }
@@ -89,7 +89,7 @@ public class BillService {
             return false;
         }
         Bill oldBill = bills.remove(index);
-        if (!persistChanges()) {
+        if (!saveBills()) {
             bills.add(index, oldBill);
             return false;
         }
@@ -159,8 +159,14 @@ public class BillService {
     /**
      * 保存账单；失败时在控制台提示。
      */
-    public void saveBills() {
-        persistChanges();
+    private boolean saveBills() {
+        try {
+            billStorage.save(bills);
+            return true;
+        } catch (IOException e) {
+            System.err.println("保存账单失败: " + e.getMessage());
+            return false;
+        }
     }
 
     private int indexOf(String dormNumber) {
@@ -171,14 +177,5 @@ public class BillService {
         }
         return -1;
     }
-
-    private boolean persistChanges() {
-        try {
-            billStorage.save(bills);
-            return true;
-        } catch (IOException e) {
-            System.err.println("保存账单失败: " + e.getMessage());
-            return false;
-        }
-    }
+    
 }
