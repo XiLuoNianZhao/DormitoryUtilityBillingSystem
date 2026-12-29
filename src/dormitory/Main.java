@@ -2,6 +2,7 @@ package dormitory;
 
 import dormitory.service.BillService;
 import dormitory.ui.MainFrame;
+import dormitory.ui.SplashScreen;
 
 import javax.swing.*;
 import java.io.File;
@@ -11,16 +12,24 @@ public class Main {
     
     public static void main(String[] args) {
         BillService billService = new BillService();
-        billService.loadBills();
+        boolean loaded = billService.loadBills();
 
         SwingUtilities.invokeLater(() -> {
-            MainFrame frame = new MainFrame(billService);
-            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            if (frame.getWidth() == 0 || frame.getHeight() == 0) {
-                frame.setSize(900, 600);
+            if (!loaded) {
+                JOptionPane.showMessageDialog(null, "账单数据加载失败！");
+                return;
             }
-            frame.setLocationRelativeTo(null);
-            frame.setVisible(true);
+            SplashScreen splashScreen = new SplashScreen();
+            splashScreen.showSplash(() -> {
+                MainFrame frame = new MainFrame(billService);
+                frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+                if (frame.getWidth() == 0 || frame.getHeight() == 0) {
+                    frame.setSize(900, 600);
+                }
+                frame.setLocationRelativeTo(null);
+                frame.setVisible(true);
+            });
+            
         });
     }
 

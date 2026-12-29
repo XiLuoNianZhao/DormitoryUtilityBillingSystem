@@ -97,4 +97,13 @@ public class Bill {
                 .setScale(2, RoundingMode.HALF_UP)
                 .doubleValue();
     }
+
+    /**
+     * 获取水电费合计
+     */
+    public double getTotalFee() {
+        return BigDecimal.valueOf(getElectricityFee())
+                .add(BigDecimal.valueOf(getWaterFee()))
+                .doubleValue();
+    }
 }
