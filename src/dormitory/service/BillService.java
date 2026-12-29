@@ -6,6 +6,7 @@ import dormitory.storage.BillStorage;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.*;
+import java.util.function.ToDoubleFunction;
 
 public class BillService {
 
@@ -115,9 +116,23 @@ public class BillService {
      * 统计全部账单的电费合计。
      */
     public double getTotalElectricityFee() {
+        return sumFees(Bill::getElectricityFee);
+    }
+
+    /** 统计全部账单的水费合计。 */
+    public double getTotalWaterFee() {
+        return sumFees(Bill::getWaterFee);
+    }
+
+    /** 统计全部宿舍的水电费合计。 */
+    public double getTotalUtilityFee() {
+        return sumFees(Bill::getTotalFee);
+    }
+
+    private double sumFees(ToDoubleFunction<Bill> fee) {
         BigDecimal total = BigDecimal.ZERO;
         for (Bill bill : bills) {
-            total = total.add(BigDecimal.valueOf(bill.getElectricityFee()));
+            total = total.add(BigDecimal.valueOf(fee.applyAsDouble(bill)));
         }
         return total.doubleValue();
     }
@@ -126,8 +141,16 @@ public class BillService {
      * 按电费排序并返回新列表，true 升序，false 降序。
      */
     public List<Bill> sortByElectricityFee(boolean ascending) {
+        return sortedBills(Comparator.comparingDouble(Bill::getElectricityFee), ascending);
+    }
+
+    /** 按水费排序并返回新列表，true 升序，false 降序。 */
+    public List<Bill> sortByWaterFee(boolean ascending) {
+        return sortedBills(Comparator.comparingDouble(Bill::getWaterFee), ascending);
+    }
+
+    private List<Bill> sortedBills(Comparator<Bill> comparator, boolean ascending) {
         List<Bill> sorted = new ArrayList<>(bills);
-        Comparator<Bill> comparator = Comparator.comparingDouble(Bill::getElectricityFee);
         sorted.sort(ascending ? comparator : comparator.reversed());
         return sorted;
     }

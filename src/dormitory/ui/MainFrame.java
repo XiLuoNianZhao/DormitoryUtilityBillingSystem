@@ -22,7 +22,6 @@ public class MainFrame extends JFrame {
     private JTable table;
     private DefaultTableModel model;
     private JTextField tfSearch;
-    private JLabel lblTotal;
 
     public MainFrame(BillService billService) {
         this.billService = billService;
@@ -67,6 +66,7 @@ public class MainFrame extends JFrame {
             }
         };
         table = new JTable(model);
+        table.getTableHeader().setReorderingAllowed(false);
         table.setRowHeight(26);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
@@ -90,12 +90,19 @@ public class MainFrame extends JFrame {
         JButton btnTotal = new JButton("统计总电费");
         JButton btnAsc = new JButton("按电费升序");
         JButton btnDesc = new JButton("按电费降序");
-        lblTotal = new JLabel("本月总电费：0.00 元");
+        JButton btnWaterTotal = new JButton("统计总水费");
+        JButton btnWaterAsc = new JButton("按水费升序");
+        JButton btnWaterDesc = new JButton("按水费降序");
 
+        JButton btnCombined = new JButton("统计总费用");
+
+        bottom.add(btnCombined);
         bottom.add(btnTotal);
         bottom.add(btnAsc);
         bottom.add(btnDesc);
-        bottom.add(lblTotal);
+        bottom.add(btnWaterTotal);
+        bottom.add(btnWaterAsc);
+        bottom.add(btnWaterDesc);
 
         add(bottom, BorderLayout.SOUTH);
         
@@ -104,9 +111,13 @@ public class MainFrame extends JFrame {
         btnEdit.addActionListener(e -> editBill());
         btnSearch.addActionListener(e -> searchBill());
         btnShowAll.addActionListener(e -> showAllBills());
-        btnTotal.addActionListener(e -> showTotalFee());
-        btnAsc.addActionListener(e -> sortBills(true));
-        btnDesc.addActionListener(e -> sortBills(false));
+        btnCombined.addActionListener(e -> showTotalFee("费用", billService.getTotalUtilityFee()));
+        btnTotal.addActionListener(e -> showTotalFee("电费", billService.getTotalElectricityFee()));
+        btnAsc.addActionListener(e -> showSortedBills(billService.sortByElectricityFee(true)));
+        btnDesc.addActionListener(e -> showSortedBills(billService.sortByElectricityFee(false)));
+        btnWaterTotal.addActionListener(e -> showTotalFee("水费", billService.getTotalWaterFee()));
+        btnWaterAsc.addActionListener(e -> showSortedBills(billService.sortByWaterFee(true)));
+        btnWaterDesc.addActionListener(e -> showSortedBills(billService.sortByWaterFee(false)));
     }
 
     /** 用传入的账单列表刷新表格 */
@@ -122,7 +133,6 @@ public class MainFrame extends JFrame {
                     fmt(b.getTotalFee())
             });
         }
-        lblTotal.setText(String.format("本月总电费：%.2f 元", billService.getTotalElectricityFee()));
     }
 
     /** 打开录入窗口，确认后调用 addBill */
@@ -223,18 +233,15 @@ public class MainFrame extends JFrame {
         refreshTable(billService.getAllBills());
     }
 
-    /** 显示本月总电费 */
-    private void showTotalFee() {
-        double total = billService.getTotalElectricityFee();
-        lblTotal.setText(String.format("本月总电费：%.2f 元", total));
-        JOptionPane.showMessageDialog(this, String.format("本月总电费：%.2f 元", total),
-                "本月总电费", JOptionPane.INFORMATION_MESSAGE);
+    private void showTotalFee(String feeName, double total) {
+        String title = "本月总" + feeName;
+        JOptionPane.showMessageDialog(this, title + "：" + fmt(total) + " 元",
+                title, JOptionPane.INFORMATION_MESSAGE);
     }
 
-    /** 按电费排序：true 升序，false 降序 */
-    private void sortBills(boolean ascending) {
+    private void showSortedBills(List<Bill> bills) {
         tfSearch.setText("");
-        refreshTable(billService.sortByElectricityFee(ascending));
+        refreshTable(bills);
     }
 
     private String fmt(double value) {
