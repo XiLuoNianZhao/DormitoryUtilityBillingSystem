@@ -2,6 +2,7 @@ package dormitory;
 
 import dormitory.service.BillService;
 import dormitory.ui.MainFrame;
+import dormitory.ui.SplashScreen;
 
 import javax.swing.*;
 import java.io.File;
@@ -14,13 +15,17 @@ public class Main {
         billService.loadBills();
 
         SwingUtilities.invokeLater(() -> {
-            MainFrame frame = new MainFrame(billService);
-            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            if (frame.getWidth() == 0 || frame.getHeight() == 0) {
-                frame.setSize(900, 600);
-            }
-            frame.setLocationRelativeTo(null);
-            frame.setVisible(true);
+            // 先播启动动画，动画结束后再打开主窗口
+            SplashScreen splash = new SplashScreen();
+            splash.showSplash(() -> {
+                MainFrame frame = new MainFrame(billService);
+                frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+                if (frame.getWidth() == 0 || frame.getHeight() == 0) {
+                    frame.setSize(900, 600);
+                }
+                frame.setLocationRelativeTo(null);
+                frame.setVisible(true);
+            });
         });
     }
 

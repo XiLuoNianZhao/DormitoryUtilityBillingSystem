@@ -26,6 +26,7 @@ public class MainFrame extends JFrame {
     private DefaultTableModel model;
     private JTextField tfSearch;
     private JLabel lblTotal;
+    private WhaleWidget whale;
 
     public MainFrame(BillService billService) {
         this.billService = billService;
@@ -38,25 +39,31 @@ public class MainFrame extends JFrame {
     private void initUI() {
         setLayout(new BorderLayout());
 
-        // ---------- 顶部：操作区 ----------
-        JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
-        top.setBorder(BorderFactory.createTitledBorder("操作"));
+        // ---------- 顶部：登记信息区 ----------
+        JPanel top = new JPanel(new BorderLayout());
+        top.setBorder(BorderFactory.createTitledBorder("登记信息"));
+
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
 
         JButton btnAdd = new JButton("录入");
         JButton btnEdit = new JButton("修改");
         JButton btnDelete = new JButton("删除");
 
-        top.add(btnAdd);
-        top.add(btnEdit);
-        top.add(btnDelete);
-        top.add(new JLabel("宿舍号"));
+        actions.add(btnAdd);
+        actions.add(btnEdit);
+        actions.add(btnDelete);
+        actions.add(new JLabel("宿舍号"));
         tfSearch = new JTextField(10);
-        top.add(tfSearch);
+        actions.add(tfSearch);
 
         JButton btnSearch = new JButton("查询");
         JButton btnShowAll = new JButton("显示全部");
-        top.add(btnSearch);
-        top.add(btnShowAll);
+        actions.add(btnSearch);
+        actions.add(btnShowAll);
+
+        top.add(actions, BorderLayout.CENTER);
+        whale = new WhaleWidget(billService);
+        top.add(whale, BorderLayout.EAST);      // 小鲸鱼记账挂件
 
         add(top, BorderLayout.NORTH);
 
@@ -128,6 +135,7 @@ public class MainFrame extends JFrame {
             });
         }
         lblTotal.setText(String.format("本月总电费：%.2f 元", billService.getTotalFee()));
+        whale.refresh();                        // 同步刷新小鲸鱼记账气泡
     }
 
     /** 打开录入窗口，确认后调用 addBill */
