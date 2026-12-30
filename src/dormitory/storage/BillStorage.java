@@ -19,7 +19,8 @@ import java.util.List;
 
 public class BillStorage {
 
-    private static final Type BILL_LIST_TYPE = new TypeToken<List<Bill>>() {}.getType();
+    private static final Type BILL_LIST_TYPE = new TypeToken<List<Bill>>() {
+    }.getType();
 
     private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
     private final File dataFile = Main.getDataPath();
